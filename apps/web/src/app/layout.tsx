@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Express + Next.js + Better Auth',
-  description: 'A Turborepo starter with an Express API and Next.js client.',
+  description: 'A Turborepo starter with an Express API and Next.js website.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
