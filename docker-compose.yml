@@ -3,7 +3,7 @@ version: '3.9'
 services:
   postgres:
     image: postgres:15
-    container_name: express-nextjs-auth-postgres
+    container_name: nakshi-postgres
     restart: always
     ports:
       - "5433:5432"

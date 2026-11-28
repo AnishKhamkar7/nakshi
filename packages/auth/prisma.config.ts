@@ -8,7 +8,7 @@ const configDir = dirname(fileURLToPath(import.meta.url));
 
 for (const envPath of [
   resolve(configDir, '.env'),
-  resolve(configDir, '../../apps/server/.env'),
+  resolve(configDir, '../../apps/internal/.env'),
   resolve(configDir, '../../.env'),
 ]) {
   if (existsSync(envPath)) {
