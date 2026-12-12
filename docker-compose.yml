@@ -1,18 +1,77 @@
-version: '3.9'
-
 services:
   postgres:
-    image: postgres:15
+    image: postgres:15-alpine
     container_name: nakshi-postgres
-    restart: always
+    restart: unless-stopped
     ports:
-      - "5433:5432"
+      - "${POSTGRES_HOST_PORT:-5434}:5432"
     environment:
-      POSTGRES_USER: manmade
-      POSTGRES_PASSWORD: manmade
-      POSTGRES_DB: fitdb
+      POSTGRES_USER: ${POSTGRES_USER:-manmade}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-manmade}
+      POSTGRES_DB: ${POSTGRES_DB:-fitdb}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-manmade} -d ${POSTGRES_DB:-fitdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    container_name: nakshi-web-dev
+    restart: unless-stopped
+    command: ["bun", "run", "dev:web"]
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+      HOSTNAME: "0.0.0.0"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/web/node_modules
+      - /app/apps/web/.next
+      - /app/packages/eslint-config/node_modules
+
+  internal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    container_name: nakshi-internal-dev
+    restart: unless-stopped
+    command: ["bun", "run", "dev:internal"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${INTERNAL_PORT:-3001}:3001"
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+      HOSTNAME: "0.0.0.0"
+      RUN_PRISMA_SYNC: "true"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-manmade}:${POSTGRES_PASSWORD:-manmade}@postgres:5432/${POSTGRES_DB:-fitdb}?schema=public
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3001}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-nakshi-local-dev-secret-change-before-deploy-32chars}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      INVENTORY_UPLOAD_DIR: /app/apps/internal/uploads/inventory
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/internal/node_modules
+      - /app/apps/internal/.next
+      - /app/packages/auth/node_modules
+      - /app/packages/auth/src/generated
+      - /app/packages/eslint-config/node_modules
+      - inventory_uploads:/app/apps/internal/uploads
 
 volumes:
   postgres_data:
+  inventory_uploads:

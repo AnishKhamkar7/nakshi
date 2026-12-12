@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: nakshi-postgres-prod
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-manmade}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-manmade}
+      POSTGRES_DB: ${POSTGRES_DB:-fitdb}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-manmade} -d ${POSTGRES_DB:-fitdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web-prod
+    container_name: nakshi-web
+    restart: always
+    ports:
+      - "${WEB_PORT:-3000}:80"
+
+  internal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: internal-prod
+    container_name: nakshi-internal
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${INTERNAL_PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      RUN_PRISMA_DEPLOY: "true"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-manmade}:${POSTGRES_PASSWORD:-manmade}@postgres:5432/${POSTGRES_DB:-fitdb}?schema=public
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3001}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env before running production}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      INVENTORY_UPLOAD_DIR: /app/apps/internal/uploads/inventory
+    volumes:
+      - inventory_uploads:/app/apps/internal/uploads
+
+volumes:
+  postgres_data:
+  inventory_uploads:
