@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Internal | Nakshi',
-  description: 'The private Nakshi workspace.',
+  title: 'Inventory | Nakshi',
+  description: 'Internal inventory management and photo catalog for Nakshi.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

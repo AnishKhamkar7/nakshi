@@ -5,16 +5,21 @@ export default function HomePage() {
     <main className="page-shell">
       <section className="panel hero-panel">
         <p className="eyebrow">Nakshi · Internal</p>
-        <h1>Your private workspace.</h1>
+        <h1>Inventory & studio workspace.</h1>
         <p className="description">
-          Sign in to continue to your internal Nakshi workspace.
+          Sign in to manage studio inventory, upload item photos, and track stock levels in your
+          private Nakshi workspace.
         </p>
         <div className="button-row">
-          <Link className="button button-primary" href="/login">Continue with Google</Link>
-          <Link className="button button-secondary" href="/signup">Create an account</Link>
+          <Link className="button button-primary" href="/login">
+            Continue with Google
+          </Link>
+          <Link className="button button-secondary" href="/dashboard">
+            Open inventory
+          </Link>
         </div>
       </section>
-      <p className="stack-note">Private workspace · Google sign-in</p>
+      <p className="stack-note">Private workspace · Inventory & photo catalog</p>
     </main>
   );
 }

@@ -13,15 +13,16 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+  id             String          @id
+  name           String
+  email          String
+  emailVerified  Boolean         @default(false)
+  image          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  inventoryItems InventoryItem[]
 
   @@unique([email])
   @@map("user")
@@ -73,6 +74,45 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model InventoryItem {
+  id          String           @id @default(cuid())
+  name        String
+  sku         String?          @unique
+  category    String?
+  quantity    Int              @default(0)
+  unit        String           @default("pcs")
+  minStock    Int?
+  unitPrice   Float?
+  location    String?
+  description String?
+  userId      String?
+  user        User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  photos      InventoryPhoto[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([category])
+  @@index([name])
+  @@index([userId])
+  @@map("inventory_item")
+}
+
+model InventoryPhoto {
+  id           String        @id @default(cuid())
+  itemId       String
+  item         InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  filename     String
+  originalName String
+  mimeType     String
+  size         Int
+  url          String
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
+
+  @@index([itemId])
+  @@map("inventory_photo")
 }
 
 

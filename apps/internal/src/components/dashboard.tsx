@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { authClient } from '@/lib/auth-client';
+import { InventoryWorkspace } from './inventory/inventory-workspace';
 
 export function Dashboard() {
   const { data, isPending } = authClient.useSession();
@@ -12,20 +13,58 @@ export function Dashboard() {
   }, [data, isPending]);
 
   if (isPending || !data?.session) {
-    return <main className="page-shell"><p className="description">Checking your session…</p></main>;
+    return (
+      <main className="page-shell">
+        <p className="description">Checking your session…</p>
+      </main>
+    );
   }
 
+  const initials = (data.user.name || data.user.email || 'N')
+    .trim()
+    .slice(0, 1)
+    .toUpperCase();
+
   return (
-    <main className="page-shell">
-      <section className="panel auth-panel">
-        <p className="eyebrow">Signed in</p>
-        <h1>Welcome, {data.user.name}</h1>
-        <p className="description">You are signed in with {data.user.email}.</p>
-        <div className="button-row">
-          <Link className="button button-secondary" href="/">Home</Link>
-          <button className="button button-primary" onClick={() => authClient.signOut()}>Sign out</button>
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <Link className="brand-lockup" href="/dashboard">
+            <span className="brand-mark">N</span>
+            <div>
+              <div className="brand-title">nakshi</div>
+              <div className="brand-sub">Internal · Inventory</div>
+            </div>
+          </Link>
+
+          <div className="topbar-actions">
+            <div className="user-chip">
+              <div className="user-avatar">
+                {data.user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={data.user.image} alt={data.user.name} />
+                ) : (
+                  initials
+                )}
+              </div>
+              <div className="user-meta">
+                <span className="user-name">{data.user.name}</span>
+                <span className="user-email">{data.user.email}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="button button-secondary button-sm"
+              onClick={() => authClient.signOut()}
+            >
+              Sign out
+            </button>
+          </div>
         </div>
-      </section>
-    </main>
+      </header>
+
+      <InventoryWorkspace />
+    </div>
   );
 }
